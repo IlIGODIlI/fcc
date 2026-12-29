@@ -3,7 +3,14 @@
 PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 
 echo "Enter your username:"
-read USERNAME
+read -r USERNAME
+
+# Names go into SQL text below, so only allow characters that can't end a string
+if [[ ! $USERNAME =~ ^[A-Za-z0-9_]{1,22}$ ]]
+then
+    echo "Use 1 to 22 letters, digits or underscores."
+    exit 1
+fi
 
 USERNAME_AVAIL=$($PSQL "SELECT username FROM users WHERE username='$USERNAME'")
 GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM users INNER JOIN games USING(user_id) WHERE username='$USERNAME'")
@@ -22,7 +29,7 @@ GUESS=0
 
 echo "Guess the secret number between 1 and 1000:"
 
-while read NUM
+while read -r NUM
 do
     if [[ ! $NUM =~ ^[0-9]+$ ]]
     then
